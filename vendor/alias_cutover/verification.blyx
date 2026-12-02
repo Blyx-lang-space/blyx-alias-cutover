@@ -1,0 +1,56 @@
+// Return zero on success or the one-based number of the first failed installation check.
+use std::cli;
+use alias_cutover;
+
+pub fn alias_cutover_verify_install() -> i64 {
+    let mut state = alias_cutover_start();
+    state = alias_cutover_step(state, "propose", 9.0);
+    if (alias_cutover_command(state)) != "probe_target" { return 1; }
+    state = alias_cutover_step(state, "passed", 8.0);
+    if (alias_cutover_command(state)) != "reject" { return 2; }
+    state = alias_cutover_step(state, "passed", 9.0);
+    if (alias_cutover_command(state)) != "stage_redirect" { return 3; }
+    state = alias_cutover_step(state, "switch", 9.0);
+    if (alias_cutover_command(state)) != "enable_redirect" { return 4; }
+    state = alias_cutover_step(state, "rollback", 9.0);
+    if (alias_cutover_command(state)) != "restore_canonical" { return 5; }
+    if (len(alias_cutover_step([], "bad", 0.0))) != 0 { return 6; }
+    if (alias_cutover_command(alias_cutover_step(alias_cutover_start(), "unrecognized", 0.0))) != "reject" { return 7; }
+    if (len(alias_cutover_replay(args_new(), [1]))) != 0 { return 8; }
+    let mut events = args_new();
+    events = args_push(events, "propose");
+    events = args_push(events, "passed");
+    events = args_push(events, "switch");
+    events = args_push(events, "rollback");
+    if (alias_cutover_command(alias_cutover_replay(events, [9, 9, 9, 9]))) != "restore_canonical" { return 9; }
+    let branch_0 = alias_cutover_step([0, 0, 0], "propose", 1.0);
+    if (at(branch_0, 0) == 1.0 && at(branch_0, 1) == 1.0 && alias_cutover_command(branch_0) == "probe_target") != true { return 10; }
+    let branch_1 = alias_cutover_step([1, 0, 0], "failed", 0.0);
+    if (at(branch_1, 0) == 0.0 && at(branch_1, 1) == 0.0 && alias_cutover_command(branch_1) == "keep_canonical") != true { return 11; }
+    let branch_2 = alias_cutover_step([1, 0, 0], "passed", 0.0);
+    if (at(branch_2, 0) == 2.0 && at(branch_2, 1) == 0.0 && alias_cutover_command(branch_2) == "stage_redirect") != true { return 12; }
+    let branch_3 = alias_cutover_step([2, 0, 0], "switch", 0.0);
+    if (at(branch_3, 0) == 3.0 && at(branch_3, 1) == 0.0 && alias_cutover_command(branch_3) == "enable_redirect") != true { return 13; }
+    let branch_4 = alias_cutover_step([3, 0, 0], "rollback", 0.0);
+    if (at(branch_4, 0) == 0.0 && at(branch_4, 1) == 0.0 && alias_cutover_command(branch_4) == "restore_canonical") != true { return 14; }
+    0
+}
+
+// Describe a failing installation check without writing to standard output.
+pub fn alias_cutover_check_name(code: i64) -> str {
+    if code == 1 { return "propose 9.0: probe_target"; }
+    if code == 2 { return "passed 8.0: reject"; }
+    if code == 3 { return "passed 9.0: stage_redirect"; }
+    if code == 4 { return "switch 9.0: enable_redirect"; }
+    if code == 5 { return "rollback 9.0: restore_canonical"; }
+    if code == 6 { return "len(alias_cutover_step([], \"bad\", 0.0))"; }
+    if code == 7 { return "alias_cutover_command(alias_cutover_step(alias_cutover_start(), \"unrecognized\", 0.0))"; }
+    if code == 8 { return "len(alias_cutover_replay(args_new(), [1]))"; }
+    if code == 9 { return "alias_cutover_command(alias_cutover_replay(events, [9, 9, 9, 9]))"; }
+    if code == 10 { return "at(branch_0, 0) == 1.0 && at(branch_0, 1) == 1.0 && alias_cutover_command(branch_0) == \"probe_target\""; }
+    if code == 11 { return "at(branch_1, 0) == 0.0 && at(branch_1, 1) == 0.0 && alias_cutover_command(branch_1) == \"keep_canonical\""; }
+    if code == 12 { return "at(branch_2, 0) == 2.0 && at(branch_2, 1) == 0.0 && alias_cutover_command(branch_2) == \"stage_redirect\""; }
+    if code == 13 { return "at(branch_3, 0) == 3.0 && at(branch_3, 1) == 0.0 && alias_cutover_command(branch_3) == \"enable_redirect\""; }
+    if code == 14 { return "at(branch_4, 0) == 0.0 && at(branch_4, 1) == 0.0 && alias_cutover_command(branch_4) == \"restore_canonical\""; }
+    ""
+}
