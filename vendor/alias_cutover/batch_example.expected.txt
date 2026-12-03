@@ -1,0 +1,4 @@
+Accepted events before retry
+1
+probe_target
+restore_canonical
